@@ -237,6 +237,43 @@ class Library:
                 print("Status:", status)
                 print("------------------------")
 
+def borrow_book(self, library):
+        try:
+            book_id = int(input("Enter Book ID to borrow: "))
+            genre, book = library.find_book(book_id)
+            if book is None:
+                print("Book not found.")
+                return
+            if not library.availability[book_id]:
+                print("Book is already borrowed.")
+                return
+            if book_id in self.borrowed_books:
+                print("You have already borrowed this book.")
+                return
+            self.borrowed_books.append(book_id)
+            library.availability[book_id] = False
+            print("Book borrowed successfully!")
+            print("Title:", book["Title"])
+        except ValueError:
+            print("Invalid Book ID.")
+
+def return_book(self, library):
+    try:
+        book_id = int(input("Enter Book ID to return: "))
+        if book_id not in self.borrowed_books:
+            print("You have not borrowed this book.")
+            return
+        genre, book = library.find_book(book_id)
+        if book is None:
+            print("Book not found.")
+            return
+        self.borrowed_books.remove(book_id)
+        library.availability[book_id] = True
+        print("Book returned successfully!")
+        print("Title:", book["Title"])
+    except ValueError:
+        print("Invalid Book ID.")
+
 # library = {
 #     "Fiction": {
 #         101: {
@@ -301,24 +338,8 @@ class Seeker(User):
         status = self.lookup(Seeker.visitors)
         if status:
             print(f"Welcome @{self.username}")
-            print('''
-Would you like to:
-    1. Explore the Library
-    2. Return a Book
-    3. Check Record
-''')
-            while True:
-                self.action = input("Enter number mentioned with action:")
-                if self.action == '1':
-                    pass
-                elif self.action == '2':
-                    pass
-                elif self.action == '3':
-                    pass
-                else:
-                    print("Input must be either 1 2 or 3")
         elif not status:
-            while True:
+             while True:
                 self.register = input("User not found in database. Would you like to register? (Y/N): ")
                 if self.register.upper().strip() == 'Y':
                     Seeker.visitors.update({self.username: self.password})
@@ -329,6 +350,27 @@ Would you like to:
                     print("Input must be either Y or N")
                     continue
                 break
+             
+def seeker_menu(self):
+    while True:
+        print("1. Explore genres")
+        print("2. Borrow a book")
+        print("3. Return a book")
+        print("4. Exit")
+
+        choice = input("Enter your choice: ")       
+                
+        if choice == '1':
+            self.Library.display_genres()
+        elif choice == '2':
+            self.Library.borrow_book()
+        elif choice == '3':
+            self.Library.return_book()
+        elif choice == "4":
+            print("Exiting seeker menu...")
+        else:
+            print("Invalid choice. Redirecting to seeker menu...")
+        # 
 
 class Curator(User):
     admins = {
@@ -359,16 +401,16 @@ class Curator(User):
             choice = input("Enter your choice: ")
 
             if choice == "1":
-                self.library.add_genre()
+                self.Library.add_genre()
 
             elif choice == "2":
-                self.library.add_book()
+                self.Library.add_book()
 
             elif choice == "3":
-                self.library.delete_book()
+                self.Library.delete_book()
 
             elif choice == "4":
-                self.library.edit_book()
+                self.Library.edit_book()
 
             elif choice == "5":
                 self.display_seekers()
