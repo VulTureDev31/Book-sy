@@ -237,43 +237,6 @@ class Library:
                 print("Status:", status)
                 print("------------------------")
 
-def borrow_book(self, library):
-        try:
-            book_id = int(input("Enter Book ID to borrow: "))
-            genre, book = library.find_book(book_id)
-            if book is None:
-                print("Book not found.")
-                return
-            if not library.availability[book_id]:
-                print("Book is already borrowed.")
-                return
-            if book_id in self.borrowed_books:
-                print("You have already borrowed this book.")
-                return
-            self.borrowed_books.append(book_id)
-            library.availability[book_id] = False
-            print("Book borrowed successfully!")
-            print("Title:", book["Title"])
-        except ValueError:
-            print("Invalid Book ID.")
-
-def return_book(self, library):
-    try:
-        book_id = int(input("Enter Book ID to return: "))
-        if book_id not in self.borrowed_books:
-            print("You have not borrowed this book.")
-            return
-        genre, book = library.find_book(book_id)
-        if book is None:
-            print("Book not found.")
-            return
-        self.borrowed_books.remove(book_id)
-        library.availability[book_id] = True
-        print("Book returned successfully!")
-        print("Title:", book["Title"])
-    except ValueError:
-        print("Invalid Book ID.")
-
 # library = {
 #     "Fiction": {
 #         101: {
@@ -288,7 +251,7 @@ def return_book(self, library):
 #         }
 #     }, 
 
-#     "Mystery": {
+#     "Mystery": 
 #         103: {
 #             "Title": "Gone Girl",
 #             "Author": "Gillian Flynn",
@@ -325,32 +288,74 @@ class User:
 
         if self.username in lookupdict and lookupdict[self.username] == self.password:
             return 1
-        else:
-            return 0
+
+        return 0
 
 class Seeker(User):
     visitors = {}
     def __init__(self):
         super().__init__()
-        self.books = []
+        self.borrowed_books = []
         self.lends = 3
+
     def login(self):
         status = self.lookup(Seeker.visitors)
         if status:
             print(f"Welcome @{self.username}")
-        elif not status:
-             while True:
-                self.register = input("User not found in database. Would you like to register? (Y/N): ")
-                if self.register.upper().strip() == 'Y':
-                    Seeker.visitors.update({self.username: self.password})
-                    self.login(1)
-                elif self.register.upper().strip() == 'N':
-                    welc_scrn()
-                else:
-                    print("Input must be either Y or N")
-                    continue
-                break
-             
+            return True
+        
+        
+        while True:
+            register = input("User not found in database. Would you like to register? (Y/N): ")
+
+            if register.upper().strip() == 'Y':
+                Seeker.visitors[self.username] = self.password
+                print(f"Welcome @{self.username}")
+                return True
+            elif register.upper().strip() == 'N':
+                return False
+            else:
+                print("Input must be either Y or N")
+                
+def borrow_book(self, library):
+        try:
+            book_id = int(input("Enter Book ID to borrow: "))
+            genre, book = library.find_book(book_id)
+            if book is None:
+                print("Book not found.")
+                return
+            if not library.availability[book_id]:
+                print("Book is already borrowed.")
+                return
+            if book_id in self.borrowed_books:
+                print("You have already borrowed this book.")
+                return
+            self.borrowed_books.append(book_id)
+            library.availability[book_id] = False
+            print("Book borrowed successfully!")
+            print("Title:", book["Title"])
+        except ValueError:
+            print("Invalid Book ID.")
+
+def return_book(self, library):
+    try:
+        book_id = int(input("Enter Book ID to return: "))
+
+        if book_id not in self.borrowed_books:
+            print("You have not borrowed this book.")
+            return
+        genre, book = library.find_book(book_id)
+
+        if book is None:
+            print("Book not found.")
+            return
+        self.borrowed_books.remove(book_id)
+        library.availability[book_id] = True
+        print("Book returned successfully!")
+        print("Title:", book["Title"])
+    except ValueError:
+        print("Invalid Book ID.")
+
 def seeker_menu(self):
     while True:
         print("1. Explore genres")
@@ -361,13 +366,14 @@ def seeker_menu(self):
         choice = input("Enter your choice: ")       
                 
         if choice == '1':
-            self.Library.display_genres()
+            Library.display_genres()
         elif choice == '2':
-            self.Library.borrow_book()
+            self.borrow_book(Library)
         elif choice == '3':
-            self.Library.return_book()
+            self.return_book(Library)
         elif choice == "4":
             print("Exiting seeker menu...")
+            break
         else:
             print("Invalid choice. Redirecting to seeker menu...")
         # 
@@ -379,15 +385,27 @@ class Curator(User):
     }
     def __init__(self):
         super().__init__()
+
     def login(self):
         status = self.lookup(Curator.admins)
+
         if status:
             print("Welcome Admin")
-        elif not status:
+            return True
+        else:
             print("No such admin found in database.")
-            welc_scrn()
+            return False
 
-    def curator_menu(self):
+    def display_seekers(self):
+        print("\n========== REGISTERED SEEKERS ==========")
+
+        if len(Seeker.visitors) == 0:
+            print("No seekers registered.")
+        else:
+            for username in Seeker.visitors:
+                print(username)
+
+    def curator_menu(self, library):
 
         while True:
             print("\n========== CURATOR MENU ==========")
@@ -401,16 +419,16 @@ class Curator(User):
             choice = input("Enter your choice: ")
 
             if choice == "1":
-                self.Library.add_genre()
+                library.add_genre()
 
             elif choice == "2":
-                self.Library.add_book()
+                library.add_book()
 
             elif choice == "3":
-                self.Library.delete_book()
+                library.delete_book()
 
             elif choice == "4":
-                self.Library.edit_book()
+                library.edit_book()
 
             elif choice == "5":
                 self.display_seekers()
@@ -421,9 +439,11 @@ class Curator(User):
             else:
                 print("Invalid choice. Redirecting to curator menu...")
             
-
 # Welcome Screen and initial inputs
+
 def welc_scrn():
+    library = Library()
+
     print(
     '''
 Welcome to Booksy! 
@@ -436,15 +456,24 @@ Select your role to proceed:
 1. Curator 
 2. Seeker
 3. Exit''')
-        login = input("Enter number mentioned with the role: ")
         
-        if login.lower().strip() == "1":
-            print("1")
-        elif login.lower().strip() == "2" :
-            print("2")
-        elif login.lower().strip() == "3":
+        choice = input("Enter number mentioned with the role: ")
+        
+        if choice.strip() == "1":
+            curator = Curator()
+
+            if curator.login():
+                curator.curator_menu(library)
+
+        elif choice.strip() == "2" :
+            seeker = Seeker()
+            if seeker.login():
+                seeker.seeker_menu(library)
+        elif choice.strip() == "3":
             print("Exiting from Booksy...")
             break
         else:
             print("Invalid choice. Redirecting to user menu...")
+
+# start booksy
 welc_scrn()
